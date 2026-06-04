@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0f08">
+  <title>Zen Garden</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="frame" aria-label="Zen garden">
+    <canvas id="garden"></canvas>
+  </main>
+
+  <nav class="toolbar" aria-label="Garden tools">
+    <div class="tool-group" role="group" aria-label="Rake tines">
+      <label for="tineSlider" class="tool-label">Tines</label>
+      <input id="tineSlider" type="range" min="4" max="7" step="1" value="5" aria-label="Number of rake tines">
+      <span id="tineValue" class="tool-value" aria-hidden="true">5</span>
+    </div>
+    <div class="tool-divider" aria-hidden="true"></div>
+    <button id="clearBtn" type="button">Clear Garden</button>
+    <button id="newRocksBtn" type="button">New Rocks</button>
+  </nav>
+
+  <aside class="vibecode" aria-label="Credits">
+    <p class="badge">Vibecoded</p>
+    <p class="credit">Built by a human &amp; an LLM<br><span class="muted">model: minimax-m3</span></p>
+    <p class="stack">Vanilla HTML, CSS &amp; JavaScript<br>no frameworks &middot; no build step</p>
+    <details>
+      <summary>Original prompt</summary>
+      <blockquote class="prompt">Create a simple HTML/CSS/JS app called &ldquo;Zen Garden&rdquo; &mdash; a digital Japanese sand garden that runs entirely in the browser. Use a full-screen canvas element. Generate procedural sand texture (warm beige with subtle grain/noise). Users click and drag to &ldquo;rake&rdquo; lines into the sand &mdash; the rake should draw smooth flowing curves (use quadratic/cubic bezier segments between sampled mouse points) that leave a darker groove with soft edges. Include 3-5 randomly placed &ldquo;rocks&rdquo; (simple dark gray ellipses with subtle shadows) that the rake lines flow around (lines stop at rock boundaries). Add a &ldquo;Clear Garden&rdquo; button and a &ldquo;New Rocks&rdquo; button. Save garden state to localStorage so it persists on reload. Style it clean and minimal &mdash; dark wood-colored frame around the canvas, a simple floating toolbar. Mobile-friendly with touch support. No external dependencies, no frameworks, no build step. Works on GitHub Pages.</blockquote>
+    </details>
+    <p class="tagline">a small place to slow down.</p>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

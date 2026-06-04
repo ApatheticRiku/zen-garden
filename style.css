@@ -1,0 +1,399 @@
+/* ====== Zen Garden ====== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --wood-darkest: #0d0703;
+  --wood-dark: #1a0f08;
+  --wood: #2a1810;
+  --wood-light: #3a2418;
+  --wood-grain: #4a2e1c;
+  --wood-highlight: #5a3a24;
+  --sand: #d9c39a;
+  --ink: #f0e0c0;
+  --ink-dim: rgba(240, 224, 192, 0.7);
+  --ink-faint: rgba(240, 224, 192, 0.45);
+  --frame-pad: 14px;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  background: var(--wood-darkest);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ====== Wood frame around the canvas ====== */
+.frame {
+  position: fixed;
+  inset: 0;
+  padding: var(--frame-pad);
+  background-color: var(--wood);
+  /* Wood grain: subtle vertical streaks + radial vignette */
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.18) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.12) 4px,
+      transparent 5px,
+      rgba(255, 255, 255, 0.03) 7px,
+      transparent 9px,
+      rgba(0, 0, 0, 0.15) 12px
+    ),
+    radial-gradient(
+      ellipse at 50% 40%,
+      var(--wood-light) 0%,
+      var(--wood) 45%,
+      var(--wood-dark) 85%,
+      var(--wood-darkest) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px var(--wood-grain),
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    inset 0 0 80px rgba(0, 0, 0, 0.35);
+}
+
+#garden {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--sand);
+  /* Inset shadow gives the sand a slight "set into the frame" depth */
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* ====== Floating toolbar ====== */
+.toolbar {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(10, 5, 0, 0.62);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(240, 224, 192, 0.14);
+  border-radius: 14px;
+  z-index: 10;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.toolbar button {
+  background: rgba(240, 224, 192, 0.07);
+  color: var(--ink);
+  border: 1px solid rgba(240, 224, 192, 0.18);
+  padding: 10px 16px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease,
+    border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.toolbar button:hover {
+  background: rgba(240, 224, 192, 0.14);
+  border-color: rgba(240, 224, 192, 0.28);
+}
+
+.toolbar button:active {
+  transform: scale(0.96);
+  background: rgba(240, 224, 192, 0.2);
+}
+
+.toolbar button:focus-visible {
+  outline: 2px solid rgba(240, 224, 192, 0.5);
+  outline-offset: 2px;
+}
+
+/* ----- Tine slider group ----- */
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 12px;
+  min-height: 40px;
+}
+
+.tool-label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tool-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(240, 224, 192, 0.1);
+  border: 1px solid rgba(240, 224, 192, 0.22);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+#tineSlider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 96px;
+  height: 4px;
+  background: rgba(240, 224, 192, 0.18);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  margin: 0;
+}
+
+#tineSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f4dfb6, #c9a76c);
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+  transition: transform 0.1s ease;
+}
+
+#tineSlider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.12);
+}
+
+#tineSlider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f4dfb6, #c9a76c);
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+}
+
+#tineSlider:focus-visible {
+  outline: 2px solid rgba(240, 224, 192, 0.5);
+  outline-offset: 4px;
+}
+
+.tool-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(240, 224, 192, 0.18);
+  flex-shrink: 0;
+}
+
+/* ====== Vibecode credit ====== */
+.vibecode {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 14px));
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  max-width: 280px;
+  background: rgba(10, 5, 0, 0.68);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(240, 224, 192, 0.12);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.vibecode .badge {
+  display: inline-block;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  padding: 2px 6px;
+  border: 1px solid rgba(240, 224, 192, 0.3);
+  border-radius: 4px;
+}
+
+.vibecode .credit {
+  color: var(--ink);
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.vibecode .muted {
+  color: var(--ink-faint);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+}
+
+.vibecode .stack {
+  color: var(--ink-dim);
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+
+.vibecode details {
+  margin-top: 6px;
+  border-top: 1px solid rgba(240, 224, 192, 0.1);
+  padding-top: 6px;
+}
+
+.vibecode details summary {
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  user-select: none;
+  list-style: none;
+  display: inline-block;
+}
+
+.vibecode details summary::-webkit-details-marker {
+  display: none;
+}
+
+.vibecode details summary::before {
+  content: "+ ";
+  color: var(--ink-faint);
+}
+
+.vibecode details[open] summary::before {
+  content: "− ";
+}
+
+.vibecode details summary:hover {
+  color: var(--ink);
+}
+
+.vibecode .prompt {
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: 10.5px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  background: rgba(0, 0, 0, 0.35);
+  border-left: 2px solid var(--wood-highlight);
+  border-radius: 4px;
+  max-height: 140px;
+  overflow-y: auto;
+  /* Nicer scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(240, 224, 192, 0.25) transparent;
+}
+
+.vibecode .prompt::-webkit-scrollbar {
+  width: 6px;
+}
+
+.vibecode .prompt::-webkit-scrollbar-thumb {
+  background: rgba(240, 224, 192, 0.25);
+  border-radius: 3px;
+}
+
+.vibecode .tagline {
+  margin-top: 8px;
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-faint);
+  letter-spacing: 0.4px;
+  font-size: 10.5px;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 600px) {
+  :root {
+    --frame-pad: 8px;
+  }
+  .toolbar {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    gap: 4px;
+    padding: 5px;
+    border-radius: 12px;
+  }
+  .toolbar button {
+    padding: 9px 12px;
+    font-size: 13px;
+    min-height: 38px;
+  }
+  .tool-group {
+    gap: 8px;
+    padding: 0 6px 0 10px;
+    min-height: 38px;
+  }
+  .tool-label {
+    font-size: 12px;
+  }
+  .tool-value {
+    min-width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+  #tineSlider {
+    width: 72px;
+  }
+  .tool-divider {
+    height: 20px;
+  }
+  .vibecode {
+    max-width: 200px;
+    font-size: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+  .vibecode .stack {
+    display: none;
+  }
+  .vibecode .prompt {
+    max-height: 100px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .vibecode .credit .muted {
+    display: none;
+  }
+}
